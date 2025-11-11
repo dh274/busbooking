@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bus Reservation System</title>
+    <style>
+        /* Reset and base styles */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            line-height: 1.5;
+            background: #f5f7fa;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Navigation */
+        .nav {
+            background: #1a73e8;
+            color: white;
+            padding: 1rem;
+        }
+        .nav h1 {
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+
+        /* Forms and inputs */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+        }
+        input[type="text"],
+        input[type="date"],
+        input[type="email"],
+        input[type="tel"],
+        select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.2s;
+        }
+        .btn-primary {
+            background: #1a73e8;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #1557b0;
+        }
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+
+        /* Search Results */
+        .search-results {
+            margin-top: 20px;
+        }
+        .bus-route {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+        }
+        .route-details {
+            flex-grow: 1;
+        }
+        .price {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #1a73e8;
+        }
+
+        /* Booking Form */
+        .booking-form {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        .form-col {
+            flex: 1;
+        }
+
+        /* My Bookings Table */
+        .bookings-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .bookings-table th,
+        .bookings-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .bookings-table th {
+            background: #f8f9fa;
+            font-weight: 500;
+        }
+
+        /* Utility classes */
+        .hidden { display: none; }
+        .text-center { text-align: center; }
+        .mt-4 { margin-top: 1rem; }
+        .badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 14px;
+            background: #e8f0fe;
+            color: #1a73e8;
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="container">
+            <h1>Bus Reservation System</h1>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Search Section -->
+        <div class="card" id="searchSection">
+            <h2>Search Buses</h2>
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="source">From</label>
+                        <input type="text" id="source" placeholder="Enter source city">
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="destination">To</label>
+                        <input type="text" id="destination" placeholder="Enter destination city">
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="travelDate">Date</label>
+                        <input type="date" id="travelDate">
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="searchBuses()">Search Buses</button>
+        </div>
+
+        <!-- Search Results -->
+        <div id="searchResults" class="search-results"></div>
+
+        <!-- Booking Form -->
+        <div id="bookingForm" class="booking-form card">
+            <h2>Book Tickets</h2>
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="passengerName">Passenger Name</label>
+                        <input type="text" id="passengerName" required>
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="passengerEmail">Email</label>
+                        <input type="email" id="passengerEmail" required>
+                    </div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="passengerPhone">Phone</label>
+                        <input type="tel" id="passengerPhone" required>
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="seats">Number of Seats</label>
+                        <select id="seats">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4">
+                <button class="btn btn-primary" onclick="confirmBooking()">Confirm Booking</button>
+                <button class="btn btn-secondary" onclick="cancelBooking()">Cancel</button>
+            </div>
+        </div>
+
+        <!-- My Bookings -->
+        <div class="card">
+            <h2>My Bookings</h2>
+            <div id="myBookings"></div>
+        </div>
+    </div>
+
+    <script>
+        // Sample bus routes data (stored in localStorage to persist between sessions)
+        const routes = [
+            { id: 1, source: 'Chennai', destination: 'Madurai', departure: '06:00', arrival: '10:00', fare: 600, busType: 'AC', availableSeats: 45 },
+            { id: 2, source: 'Chennai', destination: 'Coimbatore', departure: '07:00', arrival: '11:00', fare: 550, busType: 'AC', availableSeats: 40 },
+            { id: 3, source: 'Mumbai', destination: 'Chennai', departure: '06:00', arrival: '14:00', fare: 1800, busType: 'AC Sleeper', availableSeats: 32 },
+            { id: 4, source: 'Bangalore', destination: 'Chennai', departure: '07:00', arrival: '12:00', fare: 1200, busType: 'AC', availableSeats: 38 },
+            { id: 5, source: 'Delhi', destination: 'Chennai', departure: '08:00', arrival: '20:00', fare: 2500, busType: 'AC Sleeper', availableSeats: 28 }
+        ];
+
+        // Store selected route for booking
+        let selectedRoute = null;
+
+        // Initialize localStorage if needed
+        if (!localStorage.getItem('busRoutes')) {
+            localStorage.setItem('busRoutes', JSON.stringify(routes));
+        }
+        if (!localStorage.getItem('bookings')) {
+            localStorage.setItem('bookings', JSON.stringify([]));
+        }
+
+        // Search buses based on criteria
+        function searchBuses() {
+            const source = document.getElementById('source').value.toLowerCase();
+            const destination = document.getElementById('destination').value.toLowerCase();
+            const date = document.getElementById('travelDate').value;
+
+            const filteredRoutes = routes.filter(route => {
+                return (!source || route.source.toLowerCase().includes(source)) &&
+                       (!destination || route.destination.toLowerCase().includes(destination));
+            });
+
+            displaySearchResults(filteredRoutes);
+        }
+
+        // Display search results
+        function displaySearchResults(results) {
+            const resultsDiv = document.getElementById('searchResults');
+            if (results.length === 0) {
+                resultsDiv.innerHTML = '<p class="text-center">No buses found for the selected route.</p>';
+                return;
+            }
+
+            let html = '';
+            results.forEach(route => {
+                html += `
+                    <div class="bus-route">
+                        <div class="route-details">
+                            <h3>${route.source} to ${route.destination}</h3>
+                            <p>${route.departure} - ${route.arrival} | <span class="badge">${route.busType}</span></p>
+                            <p>Available Seats: ${route.availableSeats}</p>
+                        </div>
+                        <div>
+                            <div class="price">₹${route.fare}</div>
+                            <button class="btn btn-primary" onclick="showBookingForm(${route.id})">Book Now</button>
+                        </div>
+                    </div>
+                `;
+            });
+            resultsDiv.innerHTML = html;
+        }
+
+        // Show booking form for selected route
+        function showBookingForm(routeId) {
+            selectedRoute = routes.find(r => r.id === routeId);
+            if (!selectedRoute) return;
+
+            document.getElementById('bookingForm').style.display = 'block';
+            document.getElementById('searchResults').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Cancel booking
+        function cancelBooking() {
+            document.getElementById('bookingForm').style.display = 'none';
+            selectedRoute = null;
+        }
+
+        // Confirm booking
+        function confirmBooking() {
+            if (!selectedRoute) return;
+
+            const passengerName = document.getElementById('passengerName').value;
+            const passengerEmail = document.getElementById('passengerEmail').value;
+            const passengerPhone = document.getElementById('passengerPhone').value;
+            const seats = parseInt(document.getElementById('seats').value);
+            const travelDate = document.getElementById('travelDate').value;
+
+            if (!passengerName || !passengerEmail || !passengerPhone || !travelDate) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            // Create booking
+            const booking = {
+                id: Date.now(),
+                routeId: selectedRoute.id,
+                passengerName,
+                passengerEmail,
+                passengerPhone,
+                seats,
+                travelDate,
+                source: selectedRoute.source,
+                destination: selectedRoute.destination,
+                fare: selectedRoute.fare * seats,
+                status: 'Confirmed'
+            };
+
+            // Save booking
+            const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+            bookings.push(booking);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+
+            // Update available seats
+            selectedRoute.availableSeats -= seats;
+            localStorage.setItem('busRoutes', JSON.stringify(routes));
+
+            alert('Booking confirmed! Total fare: ₹' + booking.fare);
+            document.getElementById('bookingForm').style.display = 'none';
+            selectedRoute = null;
+
+            // Reset form
+            document.getElementById('passengerName').value = '';
+            document.getElementById('passengerEmail').value = '';
+            document.getElementById('passengerPhone').value = '';
+            document.getElementById('seats').value = '1';
+
+            // Refresh displays
+            displayMyBookings();
+            searchBuses();
+        }
+
+        // Display user's bookings
+        function displayMyBookings() {
+            const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+            const bookingsDiv = document.getElementById('myBookings');
+
+            if (bookings.length === 0) {
+                bookingsDiv.innerHTML = '<p class="text-center">No bookings found.</p>';
+                return;
+            }
+
+            let html = `
+                <table class="bookings-table">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Route</th>
+                            <th>Travel Date</th>
+                            <th>Seats</th>
+                            <th>Total Fare</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            bookings.forEach(booking => {
+                html += `
+                    <tr>
+                        <td>${booking.id}</td>
+                        <td>${booking.source} to ${booking.destination}</td>
+                        <td>${booking.travelDate}</td>
+                        <td>${booking.seats}</td>
+                        <td>₹${booking.fare}</td>
+                        <td><span class="badge">${booking.status}</span></td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            bookingsDiv.innerHTML = html;
+        }
+
+        // Initialize displays
+        displayMyBookings();
+        
+        // Set min date for travel date input to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('travelDate').min = today;
+    </script>
+</body>
+</html>
